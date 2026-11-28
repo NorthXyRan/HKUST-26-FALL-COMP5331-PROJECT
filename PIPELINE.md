@@ -1,21 +1,17 @@
-# Experiment pipeline
+# Preliminary TGF reproduction
 
-## Canonical final M2/M4 run
+The [main README](README.md) documents the final controlled experiment. This
+page describes the separate seed-42 baseline that calls the original TGF
+feature extractor. Run commands from the project root with the virtual
+environment activated.
 
-```sh
-python -m src.final_pipeline --output results/reproduced_m2_m4
-python -m unittest discover -s tests -v
+Only feature extraction requires the upstream checkout. To prepare it, run:
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/StephanyRajeh/TGF.git TGF
+git -C TGF sparse-checkout set 3-FeatureGeneration
+git -C TGF checkout --detach af9d575e07c7bc3fd0b4a0b8d0249e7cdd2eb88b
 ```
-
-Use a fresh output directory. The frozen package is `results/final_m2_m4/`; its
-README defines the final protocol and the exact M5 handoff. The stages below are
-the legacy reproduction pipeline and retain their original semantics.
-
-
-Run commands from the project root with `.venv` activated and the pinned TGF
-checkout installed as described in [README.md](README.md). The pipeline has
-three explicit stages so the injected data, extracted predictors, and model
-results can be inspected independently.
 
 ## 1. Inject
 
@@ -29,7 +25,7 @@ python -m src.pipeline inject \
   --data data/UnipartiteNetworks/opsahl-ucsocial/ucimessages.txt \
   --seed 42 \
   --anomaly-percent 5 \
-  --output results/full_pipeline/seed_42
+  --output work/tgf_baseline/seed_42
 ```
 
 This writes `random_injected.tsv.gz`, `activity_matched_injected.tsv.gz`, and
@@ -48,7 +44,7 @@ python -m src.pipeline inject \
   --seed 42 --anomaly-percent 5 \
   --generator rank_pool \
   --rank-pool-window 1000 --rank-pool-candidates 10 \
-  --output results/full_pipeline/rank_pool_5p_seed_42
+  --output work/tgf_baseline/rank_pool_5p_seed_42
 ```
 
 `--generator activity_matched` selects Generator 1. Generator 2 uses its own
@@ -65,7 +61,7 @@ H100, H1000, H10000, and H15000 predictors.
 
 ```bash
 python -m src.pipeline extract \
-  --run-dir results/full_pipeline/seed_42 \
+  --run-dir work/tgf_baseline/seed_42 \
   --feature-set all
 ```
 
@@ -76,7 +72,7 @@ To extract one configuration only, pass `--feature-set H1000` or
 
 ```bash
 python -m src.pipeline evaluate \
-  --run-dir results/full_pipeline/seed_42 \
+  --run-dir work/tgf_baseline/seed_42 \
   --train-fraction 0.70
 ```
 
@@ -102,7 +98,7 @@ generate a separate comparison after evaluation, run:
 
 ```bash
 python -m src.baseline_comparison \
-  --run-dir results/full_pipeline/seed_42
+  --run-dir work/tgf_baseline/seed_42
 ```
 
 This writes `baseline_comparison.json` and `BASELINE_COMPARISON.md` in the run
@@ -154,21 +150,13 @@ The paper does not publish injection seeds, and its dataset table reports
 Treat the comparison as a protocol/metric check rather than an exact injected
 sample match.
 
-## Run tests
+## Recreate the 1%, 5%, and 10% baselines
 
-```bash
-python -m unittest discover -s tests -v
-```
-
-## Recreate the checked-in 1%, 5%, and 10% results
-
-The checked-in runs use seed 42 and have directories `1p_seed_42`,
-`5p_seed_42`, and `10p_seed_42`. To regenerate each complete run and its separate
-paper comparison:
+Use seed 42 to regenerate each complete run and its paper comparison.
 
 ```bash
 for PCT in 1 5 10; do
-  RUN_DIR="results/full_pipeline/${PCT}p_seed_42"
+  RUN_DIR="work/tgf_baseline/${PCT}p_seed_42"
   python -m src.pipeline inject \
     --data data/UnipartiteNetworks/opsahl-ucsocial/ucimessages.txt \
     --seed 42 --anomaly-percent "$PCT" --output "$RUN_DIR"
@@ -178,7 +166,6 @@ for PCT in 1 5 10; do
 done
 ```
 
-All files needed to inspect the current runs are checked in under
-`results/full_pipeline/`. `results/code_snapshot.json` and each run manifest
-record the project revision and source-file SHA-256 values used for these runs,
-the dataset hash, and the pinned upstream TGF commit.
+The comparison summaries are available in [`results/full_pipeline/`](results/full_pipeline/).
+The full preliminary streams, feature files, and manifests are preserved in the
+[experiment snapshot](https://github.com/NorthXyRan/HKUST-26-FALL-COMP5331-PROJECT/tree/6595f32eaedb59c5f049882c1207c93f92175b6f/results/full_pipeline).

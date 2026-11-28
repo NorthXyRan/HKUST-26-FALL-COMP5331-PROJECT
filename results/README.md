@@ -1,15 +1,18 @@
-# Results
+# Experiment results
 
-The `full_pipeline/` directory contains complete seed-42 runs at 1%, 5%, and
-10% injection. Each run includes both injected streams, H1000 and combined-H
-feature tables, per-setting and combined metrics, a run configuration,
-`summary.json`, and a readable `REPORT.md`.
+| Directory | Evidence |
+| --- | --- |
+| `final_m2_m4/` | Controlled protocol, parameter selection, detector metrics, and paired performance changes. |
+| `m3/` | Generator diagnostics, including endpoint activity, residual graph structure, and timing. |
+| `final_m5/` | Retrained feature-family ablations and grouped permutation importance. |
+| `final_m3_m5/` | Joint diagnostic and feature-reliance evidence. |
+| `full_pipeline/` | Seed-42 comparisons with the published TGF baseline. |
 
-All three manifests record the same input dataset SHA-256, pinned TGF commit,
-injection settings, and random seeds. The project code revision and source hashes
-are recorded with the run metadata. The metric CSVs contain PR-AUC, ROC-AUC,
-recall at 1% FPR, actual FPR, sample counts, and feature counts.
+The course submission contains selected tables and figures. The Git repository contains
+complete final packages, including the streams, feature tables, predictions, and
+manifests used by the validation commands in the [main README](../README.md).
+The recorded project-local verification is under `final_m3_m5_validation/` in the
+Git checkout.
 
-See [PIPELINE.md](../PIPELINE.md) for reproduction and optional paper-comparison
-commands. These results use one seed and are preliminary pending repeated-seed
-analysis and generator diagnostics.
+Complete preliminary runs and the earlier feature-analysis prototype are
+available in the [presentation experiment snapshot](https://github.com/NorthXyRan/HKUST-26-FALL-COMP5331-PROJECT/tree/6595f32eaedb59c5f049882c1207c93f92175b6f/results).
